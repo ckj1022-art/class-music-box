@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音程與調性工坊｜班級音樂盒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#f4f1ff;--muted:rgba(225,235,255,.8);--gold:#ffd77a;--panel:rgba(8,18,66,.68);--line:rgba(255,255,255,.28);--cream1:#fffaf0;--cream2:#f6ecd0;--navy:#17235f;
+    --fs:clamp(13px,min(1.12vw,2vh),26px);--red:#ff7b8a;--blue:#7fb6ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#1b2f8f;min-height:100dvh;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(10,18,70,.58),rgba(10,18,70,.34) 35%,rgba(10,18,70,.58)),url("bg.jpg") 50% 55%/cover no-repeat}
+  .wrap{position:relative;z-index:1;width:100%;min-height:100dvh;padding:8px 14px 10px;display:flex;flex-direction:column;gap:8px}
+  header{display:flex;align-items:center;gap:12px}
+  header h1{flex:1;font-size:clamp(22px,min(3.2vw,4.4vh),52px);font-weight:900;letter-spacing:.08em;line-height:1.1;
+    background:linear-gradient(180deg,#fff 10%,#fff1c4 55%,#e9b44c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(30,40,120,.55)) drop-shadow(0 0 16px rgba(255,220,140,.3))}
+  header h1 small{display:block;font-size:.34em;font-weight:500;letter-spacing:.3em;-webkit-text-fill-color:var(--gold)}
+  .btn{font:inherit;font-weight:700;font-size:var(--fs);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap;
+    padding:.5em 1em;border-radius:999px;background:var(--panel);border:1.5px dashed rgba(255,255,255,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .btn:hover,.btn:focus-visible{box-shadow:0 0 16px rgba(255,236,170,.45);outline:none}
+  .btn.primary{background:linear-gradient(180deg,var(--cream1),var(--cream2));color:var(--navy);border:none;box-shadow:0 2px 0 rgba(120,100,40,.25),0 0 18px rgba(255,236,170,.45)}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.big{font-size:calc(var(--fs)*1.2);padding:.6em 1.2em}
+  .panel{background:var(--panel);border-radius:22px;border:1.5px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(4,10,50,.3)}
+
+  /* 教室控制列 */
+  .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 10px}
+  .grp{display:inline-flex;align-items:center;gap:5px}
+  .lab{font-size:var(--fs);font-weight:700;color:var(--muted);white-space:nowrap}
+  .seg{display:inline-flex;border-radius:999px;overflow:hidden;background:rgba(8,18,66,.5);border:1.5px dashed rgba(255,255,255,.45)}
+  .seg button{font:inherit;font-weight:700;font-size:var(--fs);padding:.42em .8em;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap}
+  .seg button.on{background:linear-gradient(180deg,var(--cream1),var(--cream2));color:var(--navy)}
+  .seg.mod button{font-size:calc(var(--fs)*1.1);padding:.5em 1em}
+  [hidden]{display:none !important}
+
+  /* 主畫面 */
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,23vw,440px);gap:10px}
+  .stage{position:relative;min-height:240px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(6,12,52,.86),rgba(10,22,80,.8));border:1.5px solid rgba(255,255,255,.22);box-shadow:0 8px 30px rgba(4,10,50,.4)}
+  .stage svg.view{position:absolute;inset:0;width:100%;height:100%}
+  .keywrap{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .keywrap svg{width:100%;height:100%;min-height:0}
+  .gears{display:flex;justify-content:center;gap:clamp(8px,2vw,34px);padding:4px 10px 12px;flex-wrap:wrap}
+  .gear{position:relative;width:clamp(86px,min(11vw,19vh),210px);aspect-ratio:1;border:none;background:none;cursor:pointer;color:var(--navy);font:inherit;padding:0;transition:transform .15s}
+  .gear svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+  .gear .t{position:relative;display:grid;place-items:center;height:100%;font-weight:900;font-size:clamp(13px,min(1.5vw,2.6vh),34px);line-height:1.15;text-align:center}
+  .gear .t small{display:block;font-size:.72em;font-weight:700}
+  .gear:hover,.gear:focus-visible{transform:translateY(-4px) rotate(8deg);outline:none}
+  .gear.sel svg{filter:drop-shadow(0 0 12px #fff)}
+  .gear.bad{animation:shake .4s}
+  .gear.bad svg{filter:grayscale(.7) brightness(.8)}
+  .gear.gone{visibility:hidden}
+  .gear.right svg{filter:drop-shadow(0 0 16px var(--gold))}
+  @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+  .gear kbd{position:absolute;left:6%;top:4%;font:inherit;font-size:.75em;font-weight:900;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;z-index:1}
+
+  /* SVG 元件 */
+  .sl{stroke:rgba(210,228,255,.85);stroke-width:1.6}
+  .lane{fill:rgba(140,190,255,.07)}
+  .ring{cursor:pointer}
+  .ring .halo{fill:rgba(140,200,255,.1);stroke:#9eeaff;stroke-width:2.5;stroke-dasharray:6 5;transition:all .2s}
+  .ring:hover .halo,.ring.sel .halo{fill:rgba(255,236,170,.2);stroke:var(--gold);stroke-width:3.5;stroke-dasharray:none}
+  .ring.right .halo{fill:rgba(90,230,160,.28);stroke:#6ff0b4;stroke-width:4;stroke-dasharray:none}
+  .ring.wrong .halo{fill:rgba(255,120,140,.22);stroke:var(--red);stroke-dasharray:none}
+  .ring .head{fill:#eaf2ff}
+  .nm{font-family:inherit;font-weight:900;fill:#fff;text-anchor:middle}
+  .parch{fill:#fffdf6}
+  .psl{stroke:#232a66;stroke-width:1.6}
+  .glow{filter:drop-shadow(0 0 6px #ffd24a) drop-shadow(0 0 14px #ffb300)}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+  .spin.rev{animation-direction:reverse;animation-duration:6s}
+  .spin.fast{animation-duration:2.4s}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pop{animation:pop .5s ease-out}
+  @keyframes pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+
+  /* 側欄 */
+  .side{display:flex;flex-direction:column;gap:8px;min-height:0}
+  .card{padding:.8em .9em;font-size:var(--fs)}
+  .qcap{font-size:.85em;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+  .qtext{font-size:1.5em;font-weight:900;line-height:1.35;margin-top:.2em}
+  .qtext em{font-style:normal;color:var(--gold)}
+  .fb{min-height:2.9em;font-weight:700;line-height:1.45;margin-top:.4em}
+  .fb.ok{color:#8ff5c2}.fb.no{color:#ffb3bd}
+  .tbar{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:.5em}
+  .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd77a,#fffaf0);transform-origin:left}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .acts .btn{flex:1}
+  .score{display:flex;align-items:center;justify-content:space-around;gap:.6em;text-align:center}
+  .score b{display:block;font-size:2.1em;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .score span{font-size:.82em;color:var(--muted);font-weight:700}
+  .team{flex:1;padding:.5em .3em;border-radius:16px;border:2.5px solid transparent;background:rgba(255,255,255,.08)}
+  .team.red b{color:var(--red)}.team.blue b{color:var(--blue)}
+  .team.turn.red{border-color:var(--red);box-shadow:0 0 16px rgba(255,123,138,.5)}
+  .team.turn.blue{border-color:var(--blue);box-shadow:0 0 16px rgba(127,182,255,.5)}
+  .team .pm{display:flex;justify-content:center;gap:6px;margin-top:.3em}
+  .team .pm button{font:inherit;font-weight:900;width:2em;height:2em;border-radius:50%;border:none;cursor:pointer;color:var(--navy);background:linear-gradient(180deg,var(--cream1),var(--cream2))}
+  .why{font-size:.95em;line-height:1.6;overflow:auto;flex:1;min-height:0}
+  .why b{color:var(--gold)}
+  .badge{display:inline-block;margin-top:.4em;padding:.3em .9em;border-radius:999px;font-weight:900;color:var(--navy);background:linear-gradient(180deg,#fff1c4,#ffd77a);box-shadow:0 0 16px rgba(255,220,140,.6)}
+
+  /* 迷你鋼琴 */
+  .piano{position:relative;height:clamp(92px,17vh,300px);padding:6px;border-radius:18px;background:#10194f;border:1.5px solid rgba(255,255,255,.2);touch-action:none;user-select:none;-webkit-user-select:none}
+  .keys{position:relative;width:100%;height:100%;display:flex;gap:3px}
+  .wk{flex:1;position:relative;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#fff,#eef0f8);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4%;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.12);color:#232a66;font-weight:900;font-size:clamp(10px,min(1.05vw,2vh),24px);line-height:1.1;text-align:center}
+  .wk small{font-size:.8em;opacity:.75}
+  .bk{position:absolute;top:0;height:58%;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#2a2f4a,#0b0d1c);cursor:pointer;z-index:2;box-shadow:inset 0 -5px 0 rgba(255,255,255,.12),0 3px 6px rgba(0,0,0,.4)}
+  .wk.down,.wk.hl{background:linear-gradient(180deg,#ffe9a8,#ffd15c)}
+  .bk.down,.bk.hl{background:linear-gradient(180deg,#b8962a,#6a5210)}
+  .wk i,.bk i{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-style:normal;font-size:clamp(10px,1.5vh,18px);font-weight:900;min-width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:#e4572e;color:#fff;z-index:3}
+  .bk i{top:auto;bottom:8%}
+  .wk.mid,.bk.mid{box-shadow:inset 0 0 0 3px #e4572e}
+
+  @media (min-width:900px) and (orientation:landscape){ .wrap{height:100dvh} .stage{min-height:0} }
+  @media (max-width:899px), (orientation:portrait){
+    .main{grid-template-columns:1fr}
+    .stage{min-height:52vw}
+    .stage.key{min-height:88vw}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>音程與調性工坊<small>INTERVALS &amp; KEYS · 班級音樂盒</small></h1>
+    <a class="btn" href="index.html">← 回音樂盒</a>
+  </header>
+
+  <div class="panel ctrl">
+    <span class="seg mod" id="segMod"><button data-v="int" class="on">🌃 音程天際線</button><button data-v="key">⚙ 調性齒輪工坊</button></span>
+    <span class="grp"><span class="lab">標示</span><span class="seg" id="segLab"><button data-v="zhuyin">注音</button><button data-v="sol" class="on">唱名</button><button data-v="abc">音名</button><button data-v="both">雙顯</button></span></span>
+    <span class="grp"><span class="lab">難度</span><span class="seg" id="segLv"><button data-v="easy" class="on">初階</button><button data-v="hard">進階</button></span></span>
+    <span class="grp"><span class="lab">模式</span><span class="seg" id="segCm"><button data-v="explore" class="on">探索講解</button><button data-v="solo">單人挑戰</button><button data-v="team">紅藍搶答</button></span></span>
+    <span class="grp" id="optHarm" hidden><span class="seg" id="segHarm"><button data-v="mel" class="on">旋律音程</button><button data-v="harm">和聲音程</button></span></span>
+    <span class="grp" id="optMinor" hidden><span class="seg" id="segMinor"><button data-v="off" class="on">只考大調</button><button data-v="on">含關係小調</button></span></span>
+    <button class="btn" id="pianoBtn" aria-expanded="true" style="margin-left:auto">🎹 鋼琴 收合</button>
+  </div>
+
+  <div class="main">
+    <div class="stage" id="stage"></div>
+    <aside class="side">
+      <div class="panel card">
+        <div class="qcap" id="qcap">題目</div>
+        <div class="qtext" id="qtext"></div>
+        <div class="tbar" id="tbar" hidden><i id="tfill"></i></div>
+        <div class="fb" id="fb" aria-live="polite"></div>
+        <div class="acts">
+          <button class="btn" id="hearBtn">🔊 重聽基準音</button>
+          <button class="btn" id="whyBtn">💡 看為什麼</button>
+          <button class="btn primary big" id="nextBtn">下一題 →</button>
+        </div>
+      </div>
+      <div class="panel card" id="soloCard" hidden>
+        <div class="score"><div><b id="sScore">0</b><span>分數</span></div><div><b id="sCombo">0</b><span>連奏 Combo</span></div><div><b id="sNum">0</b><span>答對／題數</span></div></div>
+      </div>
+      <div class="panel card" id="teamCard" hidden>
+        <div class="score">
+          <div class="team red" id="tRed"><span>紅隊</span><b id="redScore">0</b><div class="pm"><button data-t="red" data-d="-1" aria-label="紅隊減一分">−</button><button data-t="red" data-d="1" aria-label="紅隊加一分">＋</button></div></div>
+          <div class="team blue" id="tBlue"><span>藍隊</span><b id="blueScore">0</b><div class="pm"><button data-t="blue" data-d="-1" aria-label="藍隊減一分">−</button><button data-t="blue" data-d="1" aria-label="藍隊加一分">＋</button></div></div>
+        </div>
+        <div class="acts" style="margin-top:.5em"><button class="btn" id="turnBtn">⇄ 換隊作答</button><button class="btn" id="resetBtn">計分歸零</button></div>
+      </div>
+      <div class="panel card why" id="why" hidden></div>
+    </aside>
+  </div>
+
+  <div class="piano" id="piano"><div class="keys" id="keys"></div></div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const mod = (n, m) => ((n % m) + m) % m, rnd = n => Math.floor(Math.random()*n), pick = a => a[rnd(a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = rnd(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+  /* ================= 樂理 ================= */
+  // step：0 = 中央 C（C4）、1 = D4 … 7 = C5；acc：-1 降、0、+1 升
+  const NAT = [0,2,4,5,7,9,11], ABC = ['C','D','E','F','G','A','B'];
+  const SOL = ['Do','Re','Mi','Fa','Sol','La','Si'], ZHU = ['ㄉㄛ','ㄖㄨㄟ','ㄇㄧ','ㄈㄚ','ㄙㄛ','ㄌㄚ','ㄒㄧ'];
+  const midi = (s, a) => 60 + 12*Math.floor(s/7) + NAT[mod(s,7)] + (a||0);
+  const sign = a => a > 0 ? '♯' : a < 0 ? '♭' : '';
+  let label = 'sol';
+  function nameOf(s, a){
+    const L = mod(s,7), g = sign(a||0);
+    if (label === 'zhuyin') return g + ZHU[L];
+    if (label === 'sol') return g + SOL[L];
+    if (label === 'abc') return ABC[L] + g;
+    return g + SOL[L] + '／' + ABC[L] + g;
+  }
+  const INTERVALS = [   // [名稱, 度數, 半音數]
+    ['小二度',2,1],['大二度',2,2],['小三度',3,3],['大三度',3,4],['純四度',4,5],['增四度',4,6],['減五度',5,6],['純五度',5,7],
+    ['小六度',6,8],['大六度',6,9],['小七度',7,10],['大七度',7,11],['純八度',8,12]];
+  const KEYS = {   // 升記號數／降記號數對應的大調與關係小調
+    sharp:[['C','a'],['G','e'],['D','b'],['A','f♯'],['E','c♯'],['B','g♯'],['F♯','d♯'],['C♯','a♯']],
+    flat:[null,['F','d'],['B♭','g'],['E♭','c'],['A♭','f'],['D♭','b♭'],['G♭','e♭'],['C♭','a♭']]
+  };
+  const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
+  const SHARP_POS = [10,7,11,8,5,9,6], FLAT_POS = [6,9,5,8,4,7,3];      // 高音譜上的位置（step）
+  const keyMidi = n => { const L = ABC.indexOf(n[0].toUpperCase()); return 60 + NAT[L] + (n.includes('♯') ? 1 : n.includes('♭') ? -1 : 0); };
+
+  /* ================= 聲音：音樂盒／鋼片琴 ================= */
+  let ctx = null, bus = null;
+  function audio(){
+    if (!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      bus = ctx.createGain(); bus.gain.value = .8; bus.connect(ctx.destination);
+      const conv = ctx.createConvolver(), len = ctx.sampleRate*2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3); }
+      conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .25; bus.connect(conv).connect(wet).connect(ctx.destination);
+    }
+    if (ctx.state !== 'running') ctx.resume();
+    return ctx;
+  }
+  ['click','touchend','keydown'].forEach(ev => addEventListener(ev, () => { try { audio(); } catch(e){} }, true));
+  function bell(m, when, vel, dur){
+    try {
+      const c = audio(), t = c.currentTime + (when||0) + .01, f = 440*Math.pow(2,(m-69)/12), v = vel || .8, tau = dur || .9;
+      const car = c.createOscillator(), mo = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+      car.frequency.value = f; mo.frequency.value = f*3.5; mg.gain.setValueAtTime(f*1.6*v, t); mg.gain.setTargetAtTime(0, t, .09); mo.connect(mg).connect(car.frequency);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34*v, t+.004); g.gain.setTargetAtTime(0, t+.004, tau*.5);
+      car.connect(g).connect(bus);
+      const hi = c.createOscillator(), hg = c.createGain(); hi.frequency.value = f*4; hg.gain.setValueAtTime(.07*v, t); hg.gain.setTargetAtTime(0, t, .06); hi.connect(hg).connect(bus);
+      [car, mo, hi].forEach(o => { o.start(t); o.stop(t + tau*4); });
+    } catch(e){}
+  }
+  const arpeggio = (root, minor, at) => [0, minor ? 3 : 4, 7, 12, 16 + (minor ? -1 : 0), 19, 24].slice(0, 4).forEach((d, i) => bell(root + d, (at||0) + i*.16, .8, 1.3));
+  const sparkle = at => [84, 88, 91, 96].forEach((m, i) => bell(m, (at||0) + i*.07, .35, .5));
+  const soft = at => { bell(55, at||0, .35, .5); bell(52, (at||0) + .16, .3, .7); };
+
+  /* ================= 全域狀態 ================= */
+  let module = 'int', level = 'easy', cmode = 'explore', harm = 'mel', minorOn = false, pianoOn = true;
+  let q = null, locked = false, sel = 0, whyOn = false, qCount = 0, timerId = 0;
+  const solo = {score:0, combo:0, right:0, n:0}, team = {red:0, blue:0, turn:'red'};
+
+  /* ================= 迷你鋼琴 ================= */
+  const P_LO = -2, P_HI = 14;                        // A3 ～ C6
+  function buildPiano(){
+    const ws = []; for (let s = P_LO; s <= P_HI; s++) ws.push(s);
+    const w = 100 / ws.length;
+    let h = ws.map(s => { const L = mod(s,7);
+      const txt = label === 'both' ? `${SOL[L]}<small>${ABC[L]}</small>` : label === 'zhuyin' ? ZHU[L] : label === 'sol' ? SOL[L] : ABC[L];
+      return `<div class="wk" data-m="${midi(s)}" data-s="${s}"><span>${txt}</span></div>`; }).join('');
+    ws.forEach((s, i) => { const L = mod(s,7); if (i === ws.length-1 || L === 2 || L === 6) return;
+      h += `<div class="bk" data-m="${midi(s)+1}" style="left:${(i+1)*w - w*.3}%;width:${w*.6}%"></div>`; });
+    $('keys').innerHTML = h; paintPiano();
+  }
+  let hl = null;                                     // {a, b}：講解時亮起的兩個音（midi）
+  function paintPiano(){
+    document.querySelectorAll('#keys [data-m]').forEach(k => { k.classList.remove('hl','mid'); const i = k.querySelector('i'); if (i) i.remove(); });
+    if (!hl) return;
+    const lo = Math.min(hl.a, hl.b), hi = Math.max(hl.a, hl.b);
+    for (let m = lo; m <= hi; m++){ const k = document.querySelector(`#keys [data-m="${m}"]`); if (!k) continue;
+      if (m === lo || m === hi) k.classList.add('hl'); else k.classList.add('mid');
+      if (m > lo) k.insertAdjacentHTML('beforeend', `<i>${m-lo}</i>`); }
+  }
+  $('keys').addEventListener('pointerdown', e => {
+    const k = e.target.closest('[data-m]'); if (!k) return;
+    const m = +k.dataset.m; bell(m); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 260);
+    if (k.dataset.s !== undefined) say(`鋼琴：${nameOf(+k.dataset.s, 0)}`, '');
+    else { const below = [...document.querySelectorAll('#keys .wk')].find(w => +w.dataset.m === m - 1);
+      if (below) say(`鋼琴：${nameOf(+below.dataset.s, 1)}（也可以叫 ${nameOf(+below.dataset.s + 1, -1)}）`, ''); }
+  });
+  $('pianoBtn').onclick = () => setPiano(!pianoOn);
+  function setPiano(on){ pianoOn = on; $('piano').hidden = !on; $('pianoBtn').textContent = on ? '🎹 鋼琴 收合' : '🎹 鋼琴 展開'; $('pianoBtn').setAttribute('aria-expanded', on); }
+
+  /* ================= 共用：題目流程 ================= */
+  function say(t, cls){ const f = $('fb'); f.textContent = t; f.className = 'fb' + (cls ? ' ' + cls : ''); }
+  function setQ(cap, html){ $('qcap').textContent = cap; $('qtext').innerHTML = html; }
+  function stopTimer(){ cancelAnimationFrame(timerId); $('tbar').hidden = true; }
+  function startTimer(){
+    stopTimer(); if (cmode !== 'solo' || qCount === 0) return;       // 第 1 題不計時（暖身）
+    const T = level === 'easy' ? 15000 : 22000, t0 = performance.now(); $('tbar').hidden = false;
+    (function tick(now){ const k = Math.max(0, 1 - (now - t0)/T); $('tfill').style.transform = `scaleX(${k})`;
+      if (k <= 0){ finish(false, '時間到！'); return; } timerId = requestAnimationFrame(tick); })(t0);
+  }
+  function finish(ok, lead){
+    stopTimer(); locked = true; let msg = '';
+    if (cmode === 'solo'){ solo.n++; if (ok){ solo.combo++; solo.right++; const gain = 10 + (solo.combo-1)*2; solo.score += gain; msg = `　＋${gain} 分` + (solo.combo > 1 ? `（Combo ×${solo.combo}）` : ''); } else solo.combo = 0; }
+    if (cmode === 'team' && ok){ team[team.turn]++; msg = `　${team.turn === 'red' ? '紅隊' : '藍隊'} ＋1`; }
+    say((lead || (ok ? '答對了！' : '再想想看～')) + ' ' + answerText() + msg, ok ? 'ok' : 'no');
+    paintScore(); $('whyBtn').disabled = false; render();
+  }
+  function paintScore(){
+    $('soloCard').hidden = cmode !== 'solo'; $('teamCard').hidden = cmode !== 'team';
+    $('sScore').textContent = solo.score; $('sCombo').textContent = solo.combo; $('sNum').textContent = solo.right + '／' + solo.n;
+    $('redScore').textContent = team.red; $('blueScore').textContent = team.blue;
+    $('tRed').classList.toggle('turn', team.turn === 'red'); $('tBlue').classList.toggle('turn', team.turn === 'blue');
+  }
+  function next(){
+    if (cmode === 'team' && q && locked) team.turn = team.turn === 'red' ? 'blue' : 'red';
+    locked = false; whyOn = false; hl = null; sel = 0; $('why').hidden = true; paintPiano();
+    q = module === 'int' ? makeInterval() : makeKey();
+    $('whyBtn').disabled = cmode !== 'explore'; $('whyBtn').textContent = module === 'int' ? '💡 看為什麼' : '✨ 口訣發光動畫';
+    $('hearBtn').textContent = module === 'int' ? '🔊 重聽基準音' : '🔊 聽主和弦';
+    say(cmode === 'team' ? `輪到${team.turn === 'red' ? '紅隊' : '藍隊'}作答！` : cmode === 'solo' && qCount === 0 ? '第 1 題是暖身，不計時。' : '', '');
+    paintScore(); render(); startTimer(); qCount++;
+    if (module === 'int') setTimeout(() => bell(midi(q.base)), 150);
+  }
+  const answerText = () => module === 'int' ? `答案是 ${nameOf(q.opts[q.ans].s, q.opts[q.ans].a)}。` : `答案是 ${keyLabel(q.opts[q.ans]).replace('<small>', ' ').replace('</small>', '')}。`;
+  const render = () => module === 'int' ? drawInterval() : drawKey();
+
+  /* ================= 模組一：音程天際線 ================= */
+  const IW = 1000, IH = 380, IS = 22, IY0 = 120, IYB = IY0 + 4*IS, BX = 290, CX = [650, 770, 890];
+  const iy = s => IYB - (s - 2) * IS/2;
+  function makeInterval(){
+    if (level === 'easy'){
+      if (Math.random() < .45){                         // 級進／跳進，向上／向下
+        const kinds = [['級進向上',1],['級進向下',-1],['跳進向上',2 + rnd(3)],['跳進向下',-2 - rnd(3)]];
+        const k = rnd(4), base = 3 + rnd(5), ds = [kinds[k][1]];
+        shuffle([0,1,2,3].filter(i => i !== k)).slice(0, 2).forEach(i => ds.push(kinds[i][1]));
+        return finishInt(base, ds.map(d => ({s: base + d, a: 0})), `哪一個音是從基準音<em>「${kinds[k][0]}」</em>？`,
+          {kind:'motion', name:kinds[k][0], d:kinds[k][1]});
+      }
+      const n = 2 + rnd(7), up = Math.random() < .65, dir = up ? 1 : -1, base = up ? rnd(6) : 5 + rnd(5);
+      const cand = shuffle([n-2, n, n+1, n-3].filter(x => x >= 1 && x <= 9 && x !== n-1)).slice(0, 2);
+      return finishInt(base, [n-1, ...cand].map(d => ({s: base + dir*d, a: 0})), `找出比基準音<em>${up ? '高' : '低'} ${n} 度</em>的音`,
+        {kind:'degree', n, dir});
+    }
+    for (let tries = 0; tries < 80; tries++){            // 進階：大、小、純、增、減
+      const [nm, n, semi] = pick(INTERVALS), base = rnd(7), ts = base + n - 1, acc = semi - (midi(ts) - midi(base));
+      if (Math.abs(acc) > 1) continue;
+      const opts = [{s:ts, a:acc}], pool = [];
+      [-1, 0, 1].forEach(a => { if (a !== acc) pool.push({s:ts, a}); });
+      [-1, 1].forEach(d => [-1, 0, 1].forEach(a => pool.push({s:ts + d, a})));
+      const ok = shuffle(pool).filter(o => { const d = midi(o.s, o.a) - midi(base); return d >= 1 && d <= 13 && o.s > base; });
+      const same = ok.find(o => o.s === ts), other = ok.find(o => o.s !== ts);
+      if (!same || !other) continue;
+      opts.push(same, other);
+      return finishInt(base, opts, `找出基準音上方的<em>「${nm}」</em>`, {kind:'quality', n, dir:1, semi, name:nm});
+    }
+    return finishInt(0, [{s:4,a:0},{s:3,a:0},{s:5,a:0}], '找出基準音上方的<em>「純五度」</em>', {kind:'quality', n:5, dir:1, semi:7, name:'純五度'});
+  }
+  function finishInt(base, opts, text, info){
+    const correct = opts[0], sorted = opts.slice().sort((x, y) => midi(y.s, y.a) - midi(x.s, x.a) || y.s - x.s);   // 由高到低
+    setQ(level === 'easy' ? '音程天際線・初階' : '音程天際線・進階', text);
+    return Object.assign({base, opts: sorted, ans: sorted.indexOf(correct), tried: new Set(), picked: -1}, info);
+  }
+  const TREBLE = (x, y0, s, col) => `<g transform="translate(${x} ${y0 - 1.22*s}) scale(${s*.0675})" fill="none" stroke="${col}" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 100 C8 104 4 90 14 88 C20 87 22 96 15 97"/><path d="M20 100 C28 98 27 88 25 78 L17 22 C15 8 24 0 27 10 C30 22 20 32 12 42 C2 54 4 72 20 74 C34 75 38 58 26 54 C16 51 10 62 17 68"/></g>`;
+  function ledger(s, x, col){ let h = ''; const r = s - 2;
+    for (let k = -2; k >= r; k -= 2) h += `<path d="M${x-22} ${IYB - k*IS/2}H${x+22}" stroke="${col}" stroke-width="2"/>`;
+    for (let k = 10; k <= r; k += 2) h += `<path d="M${x-22} ${IYB - k*IS/2}H${x+22}" stroke="${col}" stroke-width="2"/>`; return h; }
+  function drawInterval(){
+    const showNames = cmode === 'explore' || locked;
+    let s = `<defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#6ee7a8"/><stop offset=".75" stop-color="#6ab7ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#fff6c9"/><stop offset=".5" stop-color="#ffd77a"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient></defs>`;
+    s += `<rect class="lane" x="16" y="${IY0-64}" width="${IW-32}" height="${4*IS+128}" rx="26"/>`;
+    for (let k = 0; k < 5; k++) s += `<path class="sl" d="M30 ${IY0+k*IS}H${IW-30}"/>`;
+    s += TREBLE(44, IY0, IS, '#dfe9ff');
+    // 基準音
+    const by = iy(q.base);
+    s += `<circle cx="${BX}" cy="${by}" r="40" fill="url(#gl)" opacity=".75"/>` + ledger(q.base, BX, '#ffd77a') +
+         `<ellipse cx="${BX}" cy="${by}" rx="15" ry="10.6" transform="rotate(-20 ${BX} ${by})" fill="#ffd77a"/>
+          <text class="nm" x="${BX}" y="${IH-52}" font-size="22" fill="#ffd77a">基準音</text><text class="nm" x="${BX}" y="${IH-20}" font-size="30" style="fill:#ffd77a">${nameOf(q.base, 0)}</text>`;
+    // 候選音（依音高由上而下）
+    q.opts.forEach((o, i) => {
+      const x = CX[i], y = iy(o.s), cls = (locked && i === q.ans ? ' right' : '') + (q.tried.has(i) && i !== q.ans ? ' wrong' : '') + (!locked && i === sel ? ' sel' : '');
+      s += `<g class="ring${cls}" data-i="${i}" role="button" aria-label="候選音 ${i+1}">${ledger(o.s, x, '#cfe0ff')}
+        <circle class="halo" cx="${x}" cy="${y}" r="27"/><ellipse class="head" cx="${x}" cy="${y}" rx="13" ry="9.2" transform="rotate(-20 ${x} ${y})"/>
+        ${o.a ? `<text x="${x-33}" y="${y+10}" font-size="32" font-weight="900" fill="#fff" text-anchor="middle">${sign(o.a)}</text>` : ''}
+        <circle cx="${x}" cy="${y}" r="34" fill="transparent"/></g>`;
+      if (showNames) s += `<text class="nm" x="${x}" y="${IH-20}" font-size="26">${nameOf(o.s, o.a)}</text>`;
+    });
+    s += `<text class="nm" x="${CX[1]}" y="${IH-52}" font-size="20" style="fill:rgba(225,235,255,.75)">${showNames ? '候選音' : '候選音（↑↓ 選擇，Enter 確定）'}</text>`;
+    // 講解：彩虹弧線＋數度數
+    if (whyOn){
+      const t = q.opts[q.ans], tx = CX[q.ans], ty = iy(t.s), n = Math.abs(t.s - q.base) + 1, dir = Math.sign(t.s - q.base) || 1;
+      const mx = (BX + tx)/2, top = Math.min(by, ty) - 96;
+      s += `<path class="pop" d="M${BX+12} ${by-14} Q${mx} ${top} ${tx-12} ${ty-14}" fill="none" stroke="url(#rb)" stroke-width="7" stroke-linecap="round"/>
+            <text class="nm pop" x="${mx}" y="${Math.max(30, (top + Math.min(by, ty))/2 - 4)}" font-size="34" style="fill:#fff6c9">${n} 度</text>`;
+      for (let k = 0; k < n; k++){ const x = BX + 46 + (tx - BX - 92) * (n === 1 ? .5 : k/(n-1)), y = iy(q.base + dir*k);
+        s += `<circle class="pop" cx="${x}" cy="${y}" r="12" fill="hsl(${k*300/Math.max(1,n-1)} 90% 68%)"/><text class="nm" x="${x}" y="${y+6}" font-size="16" style="fill:#17235f">${k+1}</text>`; }
+    }
+    s += `<g id="fly" style="display:none"><circle r="34" fill="url(#gl)"/><ellipse rx="15" ry="10.6" transform="rotate(-20)" fill="#ffd77a"/></g>`;
+    const st = $('stage'); st.classList.remove('key'); st.innerHTML = `<svg class="view" viewBox="0 0 ${IW} ${IH}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+  let flying = false;
+  function chooseInt(i){
+    if (locked || flying || q.tried.has(i)) return;
+    sel = i; flying = true; drawInterval();
+    const fly = document.getElementById('fly'), x0 = BX, y0 = iy(q.base), x1 = CX[i], y1 = iy(q.opts[i].s), t0 = performance.now();
+    fly.style.display = '';
+    const tm = midi(q.opts[i].s, q.opts[i].a), bm = midi(q.base);
+    if (level === 'hard' && harm === 'harm'){ bell(bm, .45); bell(tm, .45); } else { bell(bm); bell(tm, .5); }
+    (function step(now){
+      const t = Math.min(1, (now - t0)/520), x = x0 + (x1-x0)*t, y = y0 + (y1-y0)*t - Math.sin(Math.PI*t)*90;
+      fly.setAttribute('transform', `translate(${x} ${y})`);
+      if (t < 1) return requestAnimationFrame(step);
+      flying = false; resolveInt(i);
+    })(t0);
+  }
+  function resolveInt(i){
+    const ok = i === q.ans; q.tried.add(i); q.picked = i;
+    if (ok){ sparkle(1.0); finish(true); }
+    else { soft(.9);
+      if (cmode === 'explore'){ say('不是這個音，再試試看！（也可以按「💡 看為什麼」）', 'no'); drawInterval(); }
+      else finish(false); }
+  }
+  function whyInterval(){
+    const t = q.opts[q.ans], n = Math.abs(t.s - q.base) + 1, dir = Math.sign(t.s - q.base) || 1, names = [];
+    for (let k = 0; k < n; k++) names.push(`${nameOf(q.base + dir*k, 0)}<b>(${k+1})</b>`);
+    const semi = Math.abs(midi(t.s, t.a) - midi(q.base));
+    let h = `<b>數度數：</b>基準音自己算第 1 個，一線一間往${dir > 0 ? '上' : '下'}數：<br>${names.join(' → ')}<br>所以是 <b>${n} 度</b>。`;
+    if (q.kind === 'motion') h += `<br><b>級進</b>是走到隔壁的音（2 度）；<b>跳進</b>是跳過至少一個音（3 度以上）。這題是「${q.name}」。`;
+    if (q.kind === 'quality') h += `<br><b>數半音：</b>鋼琴上從 ${nameOf(q.base,0)} 到 ${nameOf(t.s,t.a)} 相隔 <b>${semi} 個半音</b>（看鋼琴上的紅色數字）。<br>${n} 度＋${semi} 個半音＝<b>${q.name}</b>。`;
+    else h += `<br>鋼琴上亮起這兩個音，中間相隔 ${semi} 個半音。`;
+    hl = {a: midi(q.base), b: midi(t.s, t.a)};
+    return h;
+  }
+
+  /* ================= 模組二：調性齒輪工坊 ================= */
+  const KW = 1000, KH = 330, KS = 20, KY0 = 122, KYB = KY0 + 4*KS, SIGX = 168, SIGD = 25, SLOT = {x:800, y:158, r:62};
+  const ky = s => KYB - (s - 2) * KS/2;
+  const keyLabel = k => `${k.name}<small>${k.minor ? '小調' : '大調'}</small>`;
+  function keyOf(type, n, minor){ const pair = (type === 'flat' ? KEYS.flat : KEYS.sharp)[n]; return {type: n === 0 ? 'none' : type, n, minor, name: pair[minor ? 1 : 0], major: pair[0]}; }
+  function makeKey(){
+    const pool = [];
+    if (level === 'easy'){ pool.push(['sharp',0],['sharp',1],['sharp',2],['flat',1],['flat',2]); }
+    else for (let n = 3; n <= 7; n++) pool.push(['sharp',n],['flat',n]);
+    const minor = level === 'hard' && minorOn && Math.random() < .5;
+    const order = shuffle(pool), n = level === 'easy' ? 3 + rnd(2) : 4;
+    const opts = order.slice(0, n).map(([t, k]) => keyOf(t, k, minor)), correct = opts[0], sh = shuffle(opts);
+    setQ(level === 'easy' ? '調性齒輪工坊・初階' : '調性齒輪工坊・進階', `看調號，這是哪一個<em>${minor ? '小調' : '大調'}</em>？<br>把正確的齒輪裝進音樂盒！`);
+    return {key: correct, opts: sh, ans: sh.indexOf(correct), tried: new Set(), solved: false};
+  }
+  function gearPath(cx, cy, r, teeth){
+    const ri = r*.8; let d = '';
+    for (let i = 0; i < teeth; i++){ const a = i/teeth*2*Math.PI, w = Math.PI/teeth;
+      [[a - w*.5, ri],[a - w*.28, r],[a + w*.28, r],[a + w*.5, ri]].forEach(([ang, rad], k) => d += `${i === 0 && k === 0 ? 'M' : 'L'}${(cx + Math.cos(ang)*rad).toFixed(1)} ${(cy + Math.sin(ang)*rad).toFixed(1)}`); }
+    return d + 'Z';
+  }
+  const gearSVG = (r, teeth) => `<svg viewBox="0 0 120 120"><path d="${gearPath(60,60,r,teeth)}" fill="url(#gg)" stroke="#a9781c" stroke-width="2"/><circle cx="60" cy="60" r="${r*.62}" fill="#fff6d9" stroke="#c99a2e" stroke-width="2"/>
+    <defs><radialGradient id="gg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff3c2"/><stop offset=".6" stop-color="#ffd15c"/><stop offset="1" stop-color="#d9a12a"/></radialGradient></defs></svg>`;
+  function sharpG(x, y, col, cls){ return `<g class="${cls||''}"><path d="M${x-3} ${y-13}V${y+14}M${x+3} ${y-14}V${y+13}" stroke="${col}" stroke-width="1.8"/><path d="M${x-7.500} ${y-2}L${x+7.500} ${y-7}M${x-7.500} ${y+7}L${x+7.500} ${y+2}" stroke="${col}" stroke-width="4"/></g>`.replace(/\.500/g, '.5'); }
+  function flatG(x, y, col, cls){ return `<g class="${cls||''}"><path d="M${x-4} ${y-24}V${y+6}" stroke="${col}" stroke-width="2"/><path d="M${x-4} ${y+6}C${x+10} ${y-1} ${x+10} ${y-11} ${x-4} ${y-4}" fill="none" stroke="${col}" stroke-width="2.8"/></g>`; }
+  function drawKey(){
+    const k = q.key, sharp = k.type === 'sharp', pos = sharp ? SHARP_POS : FLAT_POS;
+    let s = `<defs><radialGradient id="kg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff3c2"/><stop offset=".6" stop-color="#ffd15c"/><stop offset="1" stop-color="#d9a12a"/></radialGradient>
+      <linearGradient id="boxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4aa8"/><stop offset="1" stop-color="#101c5e"/></linearGradient></defs>`;
+    // 五線譜羊皮紙
+    s += `<rect class="parch" x="24" y="34" width="556" height="${KH-58}" rx="20" stroke="rgba(255,255,255,.9)" stroke-width="3"/>`;
+    for (let i = 0; i < 5; i++) s += `<path class="psl" d="M44 ${KY0+i*KS}H560"/>`;
+    s += TREBLE(56, KY0, KS, '#232a66') + `<path class="psl" d="M560 ${KY0}V${KYB}"/>`;
+    const hi = !whyOn ? -1 : sharp ? k.n - 1 : k.n >= 2 ? k.n - 2 : -1;
+    for (let i = 0; i < k.n; i++){ const x = SIGX + i*SIGD, y = ky(pos[i]), on = i === hi;
+      s += (sharp ? sharpG : flatG)(x, y, on ? '#e69a00' : '#232a66', on ? 'glow' : ''); }
+    if (k.n === 0) s += `<text x="${SIGX+70}" y="${KY0+2*KS+8}" font-size="20" fill="#8a8fb5" font-family="inherit" text-anchor="middle">（沒有升降記號）</text>`;
+    if (whyOn){
+      const tw = {zhuyin:'ㄉㄛ', sol:'Do', abc:'主音', both:'Do'}[label];
+      if (sharp){ const x = SIGX + (k.n-1)*SIGD, y = ky(pos[k.n-1]), ty = ky(pos[k.n-1] + 1), nx = x + 46;
+        s += `<g class="pop"><path d="M${x+14} ${y-4}Q${x+30} ${y-6} ${nx-12} ${ty+6}" fill="none" stroke="#e69a00" stroke-width="3.5" stroke-linecap="round"/><path d="M${nx-20} ${ty+6}l9 0l-2 9" fill="none" stroke="#e69a00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse class="glow" cx="${nx}" cy="${ty}" rx="12" ry="8.6" transform="rotate(-20 ${nx} ${ty})" fill="#ffb300"/>
+          <text x="560" y="78" font-size="32" font-weight="900" fill="#c47a00" font-family="inherit" text-anchor="end">${tw}（主音）＝${k.major}</text>
+          <text x="302" y="${KH-40}" font-size="19" font-weight="700" fill="#5a4500" font-family="inherit" text-anchor="middle">最後一個 ♯ 往上半音，就是 ${tw}</text></g>`; }
+      else if (k.type === 'flat' && k.n >= 2){ const x = SIGX + (k.n-2)*SIGD, y = ky(pos[k.n-2]);
+        s += `<g class="pop"><circle cx="${x+2}" cy="${y-4}" r="24" fill="none" stroke="#e69a00" stroke-width="3" stroke-dasharray="5 4"/>
+          <text x="560" y="78" font-size="32" font-weight="900" fill="#c47a00" font-family="inherit" text-anchor="end">${tw}（主音）＝${k.major}</text>
+          <text x="302" y="${KH-40}" font-size="19" font-weight="700" fill="#5a4500" font-family="inherit" text-anchor="middle">倒數第二個 ♭ 就是 ${tw}</text></g>`; }
+      else s += `<g class="pop"><rect x="${220}" y="${KH-76}" width="340" height="44" rx="22" fill="#ffd15c" stroke="#c99a2e" stroke-width="2"/>
+          <text x="390" y="${KH-46}" font-size="21" font-weight="900" fill="#17235f" font-family="inherit" text-anchor="middle">${k.n === 1 ? '🏅 特例徽章：1 個 ♭ ＝ F 大調' : '🏅 沒有升降記號 ＝ C 大調'}</text></g>`;
+    }
+    // 音樂盒機構
+    const fast = q.solved ? ' fast' : '';
+    s += `<rect x="606" y="34" width="372" height="${KH-58}" rx="24" fill="url(#boxg)" stroke="rgba(255,215,122,.8)" stroke-width="3"/>
+      <rect x="626" y="${KH-92}" width="150" height="46" rx="23" fill="#0a1444" stroke="#c99a2e" stroke-width="2"/>`;
+    for (let i = 0; i < 9; i++) s += `<rect x="${636 + i*15}" y="${KH-84 - (q.solved ? (i%3)*3 : 0)}" width="9" height="${30 - i*1.6}" rx="3" fill="#ffd77a" opacity="${q.solved ? 1 : .6}"/>`;
+    s += `<path class="spin rev${fast}" d="${gearPath(676,112,46,12)}" fill="url(#kg)" stroke="#a9781c" stroke-width="2" opacity=".9"/><circle cx="676" cy="112" r="14" fill="#101c5e"/>
+      <path class="spin${fast}" d="${gearPath(912,238,40,10)}" fill="url(#kg)" stroke="#a9781c" stroke-width="2" opacity=".9"/><circle cx="912" cy="238" r="12" fill="#101c5e"/>
+      <path class="spin rev${fast}" d="${gearPath(922,88,28,8)}" fill="url(#kg)" stroke="#a9781c" stroke-width="2" opacity=".85"/><circle cx="922" cy="88" r="8" fill="#101c5e"/>`;
+    if (q.solved) s += `<g class="glow"><path class="spin fast" d="${gearPath(SLOT.x,SLOT.y,SLOT.r,14)}" fill="url(#kg)" stroke="#a9781c" stroke-width="2"/></g><circle cx="${SLOT.x}" cy="${SLOT.y}" r="${SLOT.r*.62}" fill="#fff6d9" stroke="#c99a2e" stroke-width="2"/>
+      <text x="${SLOT.x}" y="${SLOT.y+3}" font-size="26" font-weight="900" fill="#17235f" font-family="inherit" text-anchor="middle">${k.name}</text><text x="${SLOT.x}" y="${SLOT.y+25}" font-size="16" font-weight="700" fill="#17235f" font-family="inherit" text-anchor="middle">${k.minor ? '小調' : '大調'}</text>`;
+    else s += `<circle id="slot" cx="${SLOT.x}" cy="${SLOT.y}" r="${SLOT.r}" fill="rgba(4,9,36,.6)" stroke="#ffd77a" stroke-width="3" stroke-dasharray="9 7"/>
+      <text x="${SLOT.x}" y="${SLOT.y+16}" font-size="46" font-weight="900" fill="#ffd77a" font-family="inherit" text-anchor="middle">？</text>`;
+    const gears = q.opts.map((o, i) => `<button class="gear${q.tried.has(i) && i !== q.ans ? ' bad' : ''}${q.solved && i === q.ans ? ' gone' : ''}${!locked && i === sel ? ' sel' : ''}${locked && !q.solved && i === q.ans ? ' right' : ''}" data-i="${i}" aria-label="${o.name} ${o.minor ? '小調' : '大調'}"><kbd>${i+1}</kbd>${gearSVG(56, 14)}<span class="t"><b>${keyLabel(o)}</b></span></button>`).join('');
+    const st = $('stage'); st.classList.add('key');
+    st.innerHTML = `<div class="keywrap"><svg viewBox="0 0 ${KW} ${KH}" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="gears">${gears}</div></div>`;
+  }
+  function chooseKey(i){
+    if (locked || flying || q.tried.has(i)) return;
+    q.tried.add(i); sel = i;
+    if (i !== q.ans){ soft();
+      if (cmode === 'explore'){ say('這顆齒輪卡不進去，再試試看！（也可以按「✨ 口訣發光動畫」）', 'no'); drawKey(); }
+      else finish(false);
+      return; }
+    const btn = document.querySelector(`.gear[data-i="${i}"]`), slot = document.getElementById('slot'), done = () => { flying = false; q.solved = true; arpeggio(keyMidi(q.key.name), q.key.minor); finish(true, '裝上了！音樂盒開始轉動 ♪'); };
+    if (!btn || !slot || !btn.animate){ done(); return; }
+    const a = btn.getBoundingClientRect(), b = slot.getBoundingClientRect(); flying = true;
+    const an = btn.animate([{transform:'none'}, {transform:`translate(${(b.left + b.width/2) - (a.left + a.width/2)}px, ${(b.top + b.height/2) - (a.top + a.height/2) - 40}px) rotate(200deg) scale(${Math.max(.5, b.width/a.width*.95)})`, offset:.7},
+      {transform:`translate(${(b.left + b.width/2) - (a.left + a.width/2)}px, ${(b.top + b.height/2) - (a.top + a.height/2)}px) rotate(360deg) scale(${Math.max(.5, b.width/a.width)})`}], {duration:650, easing:'ease-in-out'});
+    btn.style.zIndex = 5; an.onfinish = done; an.oncancel = done;
+  }
+  function whyKey(){
+    const k = q.key, tw = {zhuyin:'ㄉㄛ', sol:'Do', abc:'主音', both:'Do'}[label]; let h;
+    if (k.type === 'sharp'){ const L = SHARP_ORDER[k.n-1];
+      h = `<b>升記號口訣：</b>升記號的順序是 ${SHARP_ORDER.slice(0, k.n).split('').join('–')}。<br>看<b>最後一個 ♯</b>（${L}♯），往上走半音（上一格）就是 <b>${tw}（主音）</b> → <b>${k.major} 大調</b>。`; }
+    else if (k.type === 'flat' && k.n >= 2){ const L = FLAT_ORDER[k.n-2];
+      h = `<b>降記號口訣：</b>降記號的順序是 ${FLAT_ORDER.slice(0, k.n).split('').join('–')}。<br>看<b>倒數第二個 ♭</b>（${L}♭），它就是 <b>${tw}（主音）</b> → <b>${k.major} 大調</b>。`; }
+    else if (k.n === 1) h = `<b>特例記憶：</b>只有 1 個降記號時沒有「倒數第二個」，要直接背起來：<br><span class="badge">1 個 ♭ ＝ F 大調</span>`;
+    else h = `<b>特例記憶：</b>沒有任何升降記號：<br><span class="badge">沒有 ♯ ♭ ＝ C 大調</span>`;
+    if (k.minor) h += `<br><b>關係小調：</b>從大調的主音往下數 3 度（小三度），也就是大調的 La → <b>${k.name} 小調</b>。兩個調用同一組調號。`;
+    return h;
+  }
+
+  /* ================= 事件 ================= */
+  $('stage').addEventListener('click', e => {
+    const r = e.target.closest('.ring'); if (r) return chooseInt(+r.dataset.i);
+    const g = e.target.closest('.gear'); if (g) return chooseKey(+g.dataset.i);
+  });
+  $('nextBtn').onclick = next;
+  $('hearBtn').onclick = () => { if (module === 'int') bell(midi(q.base)); else arpeggio(keyMidi(q.key.name), q.key.minor); };
+  $('whyBtn').onclick = () => {
+    if ($('whyBtn').disabled) return;
+    whyOn = !whyOn; $('why').hidden = !whyOn;
+    if (whyOn){ $('why').innerHTML = module === 'int' ? whyInterval() : whyKey(); if (module === 'int' && !pianoOn) setPiano(true); } else hl = null;
+    paintPiano(); render();
+    if (whyOn && module === 'int'){ const t = q.opts[q.ans]; bell(midi(q.base)); bell(midi(t.s, t.a), .45); }
+  };
+  document.addEventListener('keydown', e => {
+    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    const n = q ? q.opts.length : 0;
+    if (e.code === 'Space'){ e.preventDefault(); $('hearBtn').click(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); if (!locked){ sel = mod(sel - 1, n); render(); } }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); if (!locked){ sel = mod(sel + 1, n); render(); } }
+    else if (e.key === 'Enter'){ e.preventDefault(); if (locked) next(); else (module === 'int' ? chooseInt : chooseKey)(sel); }
+    else if (/^[1-4]$/.test(e.key) && +e.key <= n && !locked) (module === 'int' ? chooseInt : chooseKey)(+e.key - 1);
+  });
+  function seg(id, fn){ const el = $(id); el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(b.dataset.v); }); }
+  function opts(){ $('optHarm').hidden = !(module === 'int' && level === 'hard'); $('optMinor').hidden = !(module === 'key' && level === 'hard'); }
+  seg('segMod', v => { module = v; opts(); q = null; next(); });
+  seg('segLab', v => { label = v; buildPiano(); if (whyOn) $('why').innerHTML = module === 'int' ? whyInterval() : whyKey(); paintPiano(); render(); });
+  seg('segLv', v => { level = v; opts(); q = null; next(); });
+  seg('segCm', v => { cmode = v; qCount = 0; q = null; Object.assign(solo, {score:0, combo:0, right:0, n:0}); next(); });
+  seg('segHarm', v => { harm = v; say(v === 'harm' ? '和聲音程：兩個音同時發聲。' : '旋律音程：兩個音一先一後。', ''); });
+  seg('segMinor', v => { minorOn = v === 'on'; q = null; next(); });
+  $('teamCard').addEventListener('click', e => { const b = e.target.closest('.pm button'); if (!b) return; team[b.dataset.t] = Math.max(0, team[b.dataset.t] + +b.dataset.d); paintScore(); });
+  $('turnBtn').onclick = () => { team.turn = team.turn === 'red' ? 'blue' : 'red'; paintScore(); say(`輪到${team.turn === 'red' ? '紅隊' : '藍隊'}作答！`, ''); };
+  $('resetBtn').onclick = () => { team.red = team.blue = 0; team.turn = 'red'; paintScore(); };
+
+  buildPiano(); opts(); next();
+})();
+</script>
+</body>
+</html>

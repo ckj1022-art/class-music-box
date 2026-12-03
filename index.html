@@ -161,7 +161,7 @@
   /* --- 功能入口：深藍圓角面板＋虛線圓環圖示按鈕＋星座連線 --- */
   .cards{
     position:relative; width:min(1900px,max(1040px,172vh),100%);
-    display:grid; grid-template-columns:repeat(6,1fr);
+    display:grid; grid-template-columns:repeat(7,1fr);
     gap:clamp(4px,1vw,12px);
     padding:clamp(16px,2.4vw,28px) clamp(10px,2vw,26px) clamp(14px,2vw,22px);
     background:rgba(8,18,66,.58);
@@ -372,7 +372,7 @@
   /* 橫式：時鐘欄與功能欄永遠同寬、左右對齊 */
   @media (orientation:landscape){
     .today,.cards{width:min(1900px,max(1040px,172vh),100%) !important; max-width:none !important; margin-left:auto; margin-right:auto}
-    .cards{grid-template-columns:repeat(6,1fr) !important; padding-top:1.8vh; padding-bottom:1.6vh}
+    .cards{grid-template-columns:repeat(7,1fr) !important; padding-top:1.8vh; padding-bottom:1.6vh}
     .stage{gap:1.5vh; padding-top:max(1.4vh, env(safe-area-inset-top)); padding-bottom:max(1.2vh, env(safe-area-inset-bottom))}
     .hero{gap:.5vh}
     .hero h1{font-size:clamp(34px,min(6.4vw,9vh),190px)}
@@ -403,7 +403,10 @@
     .listen-row .pill{flex:none !important; font-size:min(3.8vw,1.9dvh); padding:.45em 1.2em}
     .listen-row .next{font-size:min(3.4vw,1.7dvh)}
     .cards{--rb:min(19vw,9.4dvh); padding:1.3dvh 2vw 1.1dvh !important; row-gap:1dvh !important; max-width:none !important; border-radius:24px;
-      grid-template-columns:repeat(3,1fr) !important}
+      grid-template-columns:repeat(4,1fr) !important}
+    .cards{--rb:min(16vw,9.4dvh)}
+    .card .txt b{font-size:min(3.5vw,1.95dvh) !important}
+    .card .txt span{font-size:min(2.5vw,1.45dvh) !important}
     .card{gap:.5dvh; padding:0}
     .card .txt b{font-size:min(3.9vw,1.95dvh)}
     .card .txt span{font-size:min(2.9vw,1.45dvh); margin-top:0}
@@ -522,6 +525,13 @@
           <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="M12 17l4.5-11"/><path d="M6.8 15h10.4"/><circle cx="15.2" cy="9" r="1.6" fill="currentColor" stroke="none"/></svg>
         </span>
         <span class="txt"><b>節拍器</b><span>穩穩打拍子</span></span>
+      </a>
+<a class="card rose" href="workshop.html" data-name="音程調性">
+        <span class="ringbox">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><use href="#ringSym"/></svg>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke-width="2.6"/></svg>
+        </span>
+        <span class="txt"><b>音程調性</b><span>音程與調性工坊</span></span>
       </a>
       <a class="card gold" href="composers.html" data-name="音樂家">
         <span class="ringbox">

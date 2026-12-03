@@ -14,6 +14,7 @@ Ray's Classroom Lab｜Design by Ray Chen／陳耿睿
 | 音階練習 | `scale.html` | 音符拖上五線譜，鋼琴鍵同步彈出；可隱藏答案讓學生搶答 |
 | 節拍器 | `metronome.html` | 調速度、拍號、細分拍、音色，跟拍測速、自動加速 |
 | 音樂家 | `composers.html` | 12 位作曲家的 Low Poly 頭像、小故事、點作品聽主題旋律 |
+| 音程調性 | `workshop.html` | 音程與調性工坊：音程天際線（數度數、大小純增減）、調性齒輪工坊（看調號認調性）；探索／單人挑戰／紅藍搶答 |
 
 ## 放上 GitHub Pages
 
