@@ -120,7 +120,13 @@
   @media (max-width:899px), (orientation:portrait){
     .main{grid-template-columns:1fr}
     .stage{min-height:52vw}
-    .stage.key{min-height:88vw}
+    .stage.key{min-height:0}
+    .stage.key .keywrap{position:static; display:block}
+    .stage.key .keywrap svg{display:block; height:auto; padding:6px 4px 0}
+    .gears{flex-wrap:nowrap; gap:2vw; padding:6px 6px 12px}
+    .gear{width:min(21vw,120px)}
+    .gear .t{font-size:min(3.6vw,20px)}
+    .gear kbd{font-size:.6em}
   }
 </style>
 </head>
@@ -464,7 +470,8 @@
       else s += `<g class="pop"><rect x="${220}" y="${KH-76}" width="340" height="44" rx="22" fill="#ffd15c" stroke="#c99a2e" stroke-width="2"/>
           <text x="390" y="${KH-46}" font-size="21" font-weight="900" fill="#17235f" font-family="inherit" text-anchor="middle">${k.n === 1 ? '🏅 特例徽章：1 個 ♭ ＝ F 大調' : '🏅 沒有升降記號 ＝ C 大調'}</text></g>`;
     }
-    // 音樂盒機構
+    // 音樂盒機構（直式時移到五線譜下方，不跟齒輪搶空間）
+    const cut = s.length, port = isPortrait();
     const fast = q.solved ? ' fast' : '';
     s += `<rect x="606" y="34" width="372" height="${KH-58}" rx="24" fill="url(#boxg)" stroke="rgba(255,215,122,.8)" stroke-width="3"/>
       <rect x="626" y="${KH-92}" width="150" height="46" rx="23" fill="#0a1444" stroke="#c99a2e" stroke-width="2"/>`;
@@ -477,8 +484,9 @@
     else s += `<circle id="slot" cx="${SLOT.x}" cy="${SLOT.y}" r="${SLOT.r}" fill="rgba(4,9,36,.6)" stroke="#ffd77a" stroke-width="3" stroke-dasharray="9 7"/>
       <text x="${SLOT.x}" y="${SLOT.y+16}" font-size="46" font-weight="900" fill="#ffd77a" font-family="inherit" text-anchor="middle">？</text>`;
     const gears = q.opts.map((o, i) => `<button class="gear${q.tried.has(i) && i !== q.ans ? ' bad' : ''}${q.solved && i === q.ans ? ' gone' : ''}${!locked && i === sel ? ' sel' : ''}${locked && !q.solved && i === q.ans ? ' right' : ''}" data-i="${i}" aria-label="${o.name} ${o.minor ? '小調' : '大調'}"><kbd>${i+1}</kbd>${gearSVG(56, 14)}<span class="t"><b>${keyLabel(o)}</b></span></button>`).join('');
+    if (port) s = s.slice(0, cut) + `<g transform="translate(-490 290)">${s.slice(cut)}</g>`;
     const st = $('stage'); st.classList.add('key');
-    st.innerHTML = `<div class="keywrap"><svg viewBox="0 0 ${KW} ${KH}" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="gears">${gears}</div></div>`;
+    st.innerHTML = `<div class="keywrap"><svg viewBox="0 0 ${port ? 604 : KW} ${port ? KH + 262 : KH}" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="gears">${gears}</div></div>`;
   }
   function chooseKey(i){
     if (locked || flying || q.tried.has(i)) return;
@@ -505,6 +513,11 @@
     if (k.minor) h += `<br><b>關係小調：</b>從大調的主音往下數 3 度（小三度），也就是大調的 La → <b>${k.name} 小調</b>。兩個調用同一組調號。`;
     return h;
   }
+
+  const PORT = matchMedia('(max-width:899px), (orientation:portrait)');
+  function isPortrait(){ return PORT.matches; }
+  let wasPort = isPortrait();
+  addEventListener('resize', () => { const p = isPortrait(); if (p !== wasPort){ wasPort = p; if (module === 'key' && q) drawKey(); } });
 
   /* ================= 事件 ================= */
   $('stage').addEventListener('click', e => {
